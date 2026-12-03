@@ -11,6 +11,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 const val SERVER = "https://zany-space-rotary-phone-v6j7p95r65ppfwxpx-8000.app.github.dev"
+const val SKIP = "X-Tunnel-Skip-AntiPhishing-Page"
 
 class GameActivity : AppCompatActivity() {
 
@@ -26,9 +27,9 @@ class GameActivity : AppCompatActivity() {
         // Shows the live video from your cloud server
         val web = WebView(this)
         web.setBackgroundColor(0xFF141428.toInt())
-        val page = "<html><body style='margin:0;background:#141428'>" +
-            "<img src='$SERVER/stream' style='width:100%'></body></html>"
-        web.loadDataWithBaseURL(SERVER, page, "text/html", "utf-8", null)
+        web.settings.useWideViewPort = true
+        web.settings.loadWithOverviewMode = true
+        web.loadUrl("$SERVER/stream", mapOf(SKIP to "true"))
         root.addView(web, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
 
@@ -66,6 +67,7 @@ class GameActivity : AppCompatActivity() {
         Thread {
             try {
                 val c = URL("$SERVER/input?dx=$dx&dy=$dy").openConnection() as HttpURLConnection
+                c.setRequestProperty(SKIP, "true")
                 c.connectTimeout = 3000
                 c.readTimeout = 3000
                 c.inputStream.close()
